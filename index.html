@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Practice - Pronunciation Scoring</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --primary-hover: #2c5282;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --accent-color: #dd6b20;
+            --success-color: #38a169;
+            --grammar-color: #805ad5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        .app-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            max-width: 600px;
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            margin-top: 10px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #edf2f7;
+            border-radius: 3px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .media-container {
+            width: 100%;
+            height: 200px;
+            background-color: #edf2f7;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .lesson-content {
+            background: #ebf8ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .lesson-content.grammar-mode {
+            background: #faf5ff;
+            border-left-color: var(--grammar-color);
+        }
+
+        .word-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .grammar-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--grammar-color);
+            margin-bottom: 4px;
+        }
+
+        .phonetic {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            font-family: "Courier New", Courier, monospace;
+        }
+
+        .translation {
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .explanation {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #4a5568;
+        }
+
+        .formula {
+            background: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px dashed var(--grammar-color);
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 12px;
+            color: var(--grammar-color);
+        }
+
+        .interaction-panel {
+            background: #fffaf0;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border: 1px dashed #feebc8;
+        }
+
+        .interaction-panel p.instruction {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #dd6b20;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .example-box {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #edf2f7;
+            position: relative;
+        }
+
+        .example-en {
+            font-size: 1.05rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 4px;
+            padding-right: 60px;
+        }
+
+        .example-vi {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .score-badge {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #edf2f7;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .score-badge.passed {
+            background: #edf2f7;
+            color: var(--success-color);
+        }
+
+        .score-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+            padding: 10px;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .score-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #edf2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            border: 4px solid #cbd5e0;
+        }
+
+        .score-circle.success {
+            color: white;
+            background: var(--success-color);
+            border-color: #2f855a;
+        }
+
+        .score-circle.fail {
+            color: white;
+            background: #e53e3e;
+            border-color: #9b2c2c;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .voice-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(43, 108, 176, 0.15);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .voice-btn.grammar-mode { background-color: var(--grammar-color); }
+        .voice-btn.grammar-mode:active { background-color: #6b46c1; }
+        .voice-btn:active { transform: scale(0.98); }
+        .voice-btn:disabled { background-color: #cbd5e0; box-shadow: none; cursor: not-allowed; }
+
+        .status-box {
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #f7fafc;
+            width: 100%;
+            text-align: center;
+        }
+
+        .status-active { color: var(--accent-color); font-weight: 600; animation: pulse 1.5s infinite; }
+        .status-success { color: var(--success-color); font-weight: 600; }
+        .status-error { color: #e53e3e; font-weight: 600; }
+
+        .transcript-zone {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .transcript-text { font-weight: bold; color: var(--text-main); }
+
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .text-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>🗣️ English Master Pro</h1>
+        <p>Luyện Phát Âm Chấm Điểm Chuẩn 100%</p>
+    </header>
+    
+    <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="media-container" id="media-container">
+        <img id="scenery-img" src="" alt="Illustration">
+    </div>
+
+    <div id="lesson-content-container"></div>
+
+    <div class="interaction-panel" id="interaction-box">
+        <p class="instruction">🔊 Hãy chọn 1 câu dưới đây, nhấn nút nói rồi đọc thật TO:</p>
+        <div id="examples-list"></div>
+        
+        <div class="score-container">
+            <div id="final-score-circle" class="score-circle">--</div>
+            <div style="text-align: left; font-size: 0.85rem;">
+                <strong>Kết quả phát âm:</strong>
+                <div id="score-details" style="color: var(--text-muted);">Đang chờ bạn đọc bài...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn" class="voice-btn">
+            <span id="btn-icon">🎙️</span> <span id="btn-text">Chạm để nói</span>
+        </button>
+        
+        <div class="status-box">
+            <div id="status-text">Sẵn sàng. Hãy cấp quyền truy cập Micro khi được hỏi.</div>
+            <div class="transcript-zone">Hệ thống nhận diện: <span id="transcript-text" class="transcript-text">...</span></div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="text-btn" onclick="prevStage()" id="prev-btn" style="visibility:hidden;">⏪ Quay lại</button>
+            <button class="text-btn" onclick="skipStage()" id="skip-btn">Bỏ qua bài này ⏩</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu nội dung bài học liên kết trực tiếp với các hình ảnh local của bạn
+    const lessonStages = [
+        {
+            type: 'vocab',
+            word: 'Useful',
+            phonetic: '/ˈjuːsfl/ (adj)',
+            translation: 'Có ích, hữu ích',
+            img: 'useful.jpg',
+            examples: [
+                { en: "This English app is very useful for beginners.", vi: "Ứng dụng tiếng Anh này rất hữu ích cho người mới bắt đầu." },
+                { en: "Learning how to cook is a useful skill for everyone.", vi: "Học nấu ăn là một kỹ năng có ích cho tất cả mọi người." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Adult',
+            phonetic: '/ˈædʌlt/ (n)',
+            translation: 'Người lớn, người trưởng thành',
+            img: 'adult.jpg',
+            examples: [
+                { en: "Children should listen to the advice of adults.", vi: "Trẻ em nên lắng nghe lời khuyên của người lớn." },
+                { en: "When you become an adult, you have to take responsibility for your life.", vi: "Khi bạn trở thành một người trưởng thành, bạn phải tự chịu trách nhiệm về cuộc sống của mình." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Future',
+            phonetic: '/ˈfjuːtʃə(r)/ (n)',
+            translation: 'Tương lai',
+            img: 'future.jpg',
+            examples: [
+                { en: "She is studying hard to have a better future.", vi: "Cô ấy đang học tập chăm chỉ để có một tương lai tốt đẹp hơn." },
+                { en: "No one can predict what will happen in the future.", vi: "Không ai có thể dự đoán điều gì sẽ xảy ra trong tương lai." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Group',
+            phonetic: '/ɡruːp/ (n)',
+            translation: 'Nhóm, đội',
+            img: 'group.jpg',
+            examples: [
+                { en: "We often work in a group to finish school projects.", vi: "Chúng tôi thường làm việc theo nhóm để hoàn thành các dự án ở trường." },
+                { en: "A small group of students is talking in the classroom.", vi: "Một nhóm nhỏ học sinh đang trò chuyện trong lớp học." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Assist',
+            phonetic: '/əˈsɪst/ (v)',
+            translation: 'Giúp đỡ, hỗ trợ',
+            img: 'assist.jpg',
+            examples: [
+                { en: "The community college will assist students in finding part-time jobs.", vi: "Trường cao đẳng cộng đồng sẽ hỗ trợ sinh viên tìm việc làm bán thời gian." },
+                { en: "Anyone who wants to assist with the event should sign up here.", vi: "Bất kỳ ai muốn giúp đỡ tổ chức sự kiện nên đăng ký tại đây." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Vital',
+            phonetic: '/ˈvaɪtl/ (adj)',
+            translation: 'Quan trọng, mang tính sống còn',
+            img: 'vital.jpg',
+            examples: [
+                { en: "Reading books plays a vital role in improving your vocabulary.", vi: "Đọc sách đóng một vai trò quan trọng trong việc cải thiện vốn từ vựng của bạn." },
+                { en: "Water is vital for all living things on Earth.", vi: "Nước là yếu tố sống còn đối với mọi sinh vật trên Trái Đất." }
+            ]
+        },
+        {
+            type: 'vocab',
+            word: 'Advantage',
+            phonetic: '/ədˈvɑːntɪdʒ/ (n)',
+            translation: 'Lợi ích, điểm tốt',
+            img: 'advantage.jpg',
+            examples: [
+                { en: "Speaking English well is a big advantage when looking for a job.", vi: "Nói tiếng Anh tốt là một lợi thế lớn khi tìm việc làm." },
+                { en: "One advantage of living in a city is the convenient transport.", vi: "Một điểm tốt của việc sống ở thành phố là giao thông thuận tiện." }
+            ]
+        },
+        {
+            type: 'grammar',
+            title: 'Grammar: Gerunds (Danh động từ)',
+            explanation: 'A gerund is a verb ending in "-ing" that functions as a noun. Gerunds are often used to talk about activities in a general way. By using gerunds as subjects, the writer can discuss activities, habits, and responsibilities in a clear and academic way.',
+            formula: 'Gerund (V-ing) + Verb + Object/Complement',
+            img: 'gerunds.jpg',
+            examples: [
+                { en: "Cleaning and cooking are dull tasks.", vi: "Việc dọn dẹp và nấu ăn là những công việc nhàm chán." },
+                { en: "Helping at home is actually very useful.", vi: "Việc giúp đỡ việc nhà thực ra rất có ích." }
+            ]
+        },
+        {
+            type: 'grammar',
+            title: 'Grammar: Modal Verbs (Động từ khuyết thiếu)',
+            explanation: 'Modal verbs are auxiliary verbs that express meanings such as obligation, advice, recommendation, ability, or future actions. Some common modal verbs are: can, could, may, might, should, must, will, and ought to.',
+            formula: 'Subject + Modal Verb + Base Verb',
+            img: 'modal_verbs.jpg',
+            examples: [
+                { en: "They understand that they must complete a job even if they dislike it.", vi: "Họ hiểu rằng họ phải hoàn thành một công việc ngay cả khi họ không thích nó." },
+                { en: "Adults ought to ask their sons and daughters to help out.", vi: "Người lớn nên yêu cầu con trai và con gái của họ giúp đỡ." }
+            ]
+        }
+    ];
+
+    let currentIndex = 0;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (!SpeechRecognition) {
+        alert("Thiết bị này cần mở bằng Google Chrome (Android) hoặc Safari (iPhone) để nhận diện giọng nói chính xác!");
+    } else {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+    }
+
+    const startBtn = document.getElementById('start-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+    const statusText = document.getElementById('status-text');
+    const transcriptText = document.getElementById('transcript-text');
+    const sceneryImg = document.getElementById('scenery-img');
+    const lessonContainer = document.getElementById('lesson-content-container');
+    const examplesList = document.getElementById('examples-list');
+    const progressFill = document.getElementById('progress-fill');
+    const interactionBox = document.getElementById('interaction-box');
+    const mediaContainer = document.getElementById('media-container');
+    const finalScoreCircle = document.getElementById('final-score-circle');
+    const scoreDetails = document.getElementById('score-details');
+
+    if (recognition) {
+        startBtn.addEventListener('click', () => {
+            try { recognition.start(); } catch(e) { console.log("Mic đang hoạt động."); }
+        });
+
+        recognition.onstart = () => {
+            statusText.className = "status-active";
+            statusText.innerText = "🎙️ Đang nghe... Bạn hãy đọc lớn câu tiếng Anh đã chọn.";
+            btnText.innerText = "Hệ thống đang nghe...";
+            btnIcon.innerText = "🛑";
+            startBtn.disabled = true;
+        };
+
+        recognition.onspeechend = () => {
+            recognition.stop();
+            startBtn.disabled = false;
+            btnText.innerText = "Chạm để nói lại";
+            btnIcon.innerText = "🎙️";
+        };
+
+        recognition.onresult = (event) => {
+            const rawResult = event.results[0][0].transcript;
+            transcriptText.innerText = `"${rawResult}"`;
+            
+            const normalizedResult = rawResult.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+            const currentStageData = lessonStages[currentIndex];
+            
+            let maxScore = 0;
+            let targetSentence = "";
+
+            // Thuật toán quét và tính điểm dựa trên câu có độ khớp cao nhất trong danh sách ví dụ
+            currentStageData.examples.forEach(ex => {
+                const targetText = ex.en.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+                const currentScore = calculateSimilarityPercentage(normalizedResult, targetText);
+                if (currentScore > maxScore) {
+                    maxScore = currentScore;
+                    targetSentence = ex.en;
+                }
+            });
+
+            // Cập nhật giao diện vòng tròn điểm số
+            finalScoreCircle.innerText = maxScore + "%";
+            
+            // Đặt tiêu chuẩn đạt là từ 70% trở lên
+            if (maxScore >= 70) {
+                finalScoreCircle.className = "score-circle success";
+                scoreDetails.innerHTML = `<span style="color:var(--success-color); font-weight:bold;">Tuyệt vời! (${maxScore}%)</span><br>Hệ thống chuẩn bị chuyển sang bài tiếp theo...`;
+                statusText.className = "status-success";
+                statusText.innerText = `✅ Phát âm chuẩn xác ${maxScore}%! Tự động chuyển bài sau 3 giây.`;
+                
+                startBtn.disabled = true;
+                setTimeout(() => {
+                    startBtn.disabled = false;
+                    nextStage();
+                }, 3000);
+            } else {
+                finalScoreCircle.className = "score-circle fail";
+                scoreDetails.innerHTML = `<span style="color:#e53e3e; font-weight:bold;">Chưa đạt (${maxScore}%)</span><br>Cần đạt tối thiểu 70% để qua bài. Hãy thử lại!`;
+                statusText.className = "status-error";
+                statusText.innerText = `❌ Điểm số hiện tại là ${maxScore}%. Bạn hãy đọc lại chậm và rõ ràng hơn nhé!`;
+            }
+        };
+
+        recognition.onerror = (event) => {
+            startBtn.disabled = false;
+            btnText.innerText = "Chạm để nói";
+            btnIcon.innerText = "🎙️";
+            statusText.className = "status-error";
+            statusText.innerText = "Lỗi kết nối Micro hoặc không nghe thấy tiếng: " + event.error;
+        };
+    }
+
+    // Thuật toán Levenshtein tính khoảng cách khác biệt giữa 2 chuỗi ký tự để quy ra % chuẩn xác
+    function calculateSimilarityPercentage(s1, s2) {
+        let longer = s1;
+        let shorter = s2;
+        if (s1.length < s2.length) { longer = s2; shorter = s1; }
+        let longerLength = longer.length;
+        if (longerLength === 0) { return 100; }
+        return Math.round((longerLength - editDistance(longer, shorter)) / longerLength * 100);
+    }
+
+    function editDistance(s1, s2) {
+        let costs = [];
+        for (let i = 0; i <= s1.length; i++) {
+            let lastValue = i;
+            for (let j = 0; j <= s2.length; j++) {
+                if (i == 0) costs[j] = j;
+                else {
+                    if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (s1.charAt(i - 1) != s2.charAt(j - 1))
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+            }
+            if (i > 0) costs[s2.length] = lastValue;
+        }
+        return costs[s2.length];
+    }
+
+    function renderLesson() {
+        if (currentIndex >= lessonStages.length) {
+            showEndScreen();
+            return;
+        }
+
+        const data = lessonStages[currentIndex];
+        
+        // Thanh tiến trình học tập
+        const progress = ((currentIndex) / lessonStages.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        // Tải ảnh cục bộ
+        sceneryImg.src = data.img;
+
+        // Kết xuất khu vực lý thuyết học tập
+        let contentHTML = '';
+        if (data.type === 'vocab') {
+            contentHTML = `
+                <div class="lesson-content">
+                    <div class="word-title">${currentIndex + 1}. ${data.word}</div>
+                    <div class="phonetic">${data.phonetic}</div>
+                    <div class="translation">Nghĩa: ${data.translation}</div>
+                </div>
+            `;
+            startBtn.className = "voice-btn";
+        } else {
+            contentHTML = `
+                <div class="lesson-content grammar-mode">
+                    <div class="grammar-title">${data.title}</div>
+                    <div class="explanation">${data.explanation}</div>
+                    <div class="formula">${data.formula}</div>
+                </div>
+            `;
+            startBtn.className = "voice-btn grammar-mode";
+        }
+        lessonContainer.innerHTML = contentHTML;
+
+        // Kết xuất danh sách các câu ví dụ mẫu
+        examplesList.innerHTML = '';
+        data.examples.forEach((ex) => {
+            const div = document.createElement('div');
+            div.className = 'example-box';
+            div.innerHTML = `
+                <div class="example-en">👉 ${ex.en}</div>
+                <div class="example-vi">${ex.vi}</div>
+            `;
+            examplesList.appendChild(div);
+        });
+
+        // Đặt lại các trạng thái UI chấm điểm của bài mới
+        finalScoreCircle.innerText = "--";
+        finalScoreCircle.className = "score-circle";
+        scoreDetails.innerText = "Đang chờ bạn đọc bài...";
+        transcriptText.innerText = "...";
+        statusText.className = "";
+        statusText.innerText = "Sẵn sàng. Nhấn nút để kích hoạt microphone.";
+        btnText.innerText = "Chạm để nói";
+
+        document.getElementById('prev-btn').style.visibility = currentIndex > 0 ? 'visible' : 'hidden';
+    }
+
+    function showEndScreen() {
+        progressFill.style.width = '100%';
+        mediaContainer.style.display = 'none';
+        interactionBox.style.display = 'none';
+        document.querySelector('.controls').innerHTML = `
+            <div class="status-box status-success" style="font-size: 1.1rem; padding: 20px;">
+                🎉 Xin chúc mừng! Bạn đã hoàn thành xuất sắc thử thách phát âm đạt chuẩn tất cả các bài học ngày hôm nay!
+            </div>
+            <button class="voice-btn" style="margin-top: 15px;" onclick="location.reload()">Học lại từ đầu</button>
+        `;
+        lessonContainer.innerHTML = '';
+    }
+
+    function nextStage() {
+        if (currentIndex < lessonStages.length) {
+            currentIndex++;
+            renderLesson();
+        }
+    }
+
+    function prevStage() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderLesson();
+        }
+    }
+
+    function skipStage() {
+        statusText.className = "";
+        statusText.innerText = "Đã bỏ qua bài học này.";
+        nextStage();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        renderLesson();
+    });
+</script>
+
+</body>
+</html>
